@@ -1,0 +1,93 @@
+{
+  "hardware": {
+    "platform": "Kaggle Notebook",
+    "gpus": "2x Tesla T4 (sm_75, 16GB VRAM each)",
+    "compute_dtype": "float16",
+    "quantization": "bitsandbytes_nf4_4bit",
+    "attention": "sdpa",
+    "max_session_hours": 12,
+    "offline_inference_required": true
+  },
+  "core_stack": {
+    "primary_vlm": {
+      "model_id": "Qwen/Qwen3.5-9B",
+      "fallback_id": "Qwen/Qwen3-VL-8B-Instruct",
+      "role": "Pass-1 workhorse (DP=2 across T4x2), PriDe logit scoring",
+      "vram_4bit_gb": 6.5,
+      "standout": true
+    },
+    "diverse_vlm_2": {
+      "model_id": "google/gemma-4-12B-it",
+      "fallback_id": "google/gemma-3-12b-it",
+      "role": "Primary diverse ensemble partner (DP=2, Apache 2.0, encoder-free)",
+      "vram_4bit_gb": 8.5,
+      "standout": true
+    },
+    "diverse_vlm_3_bakeoff": {
+      "candidates": [
+        "OpenGVLab/InternVL3_5-8B-HF",
+        "AIDC-AI/Ovis2.5-9B"
+      ],
+      "role": "Pick 1 winner on 500-sample CV for high-res spatial/tiling diversity",
+      "vram_4bit_gb": 6.0,
+      "standout": false
+    },
+    "qlora_finetune_vlm": {
+      "model_id": "google/gemma-4-E4B-it",
+      "alt_id": "openbmb/MiniCPM-V-4.7-1B",
+      "role": "Unsloth QLoRA fine-tuning (5x option-perm aug + BanglaProtha/BanglaVerse/Onneshon)",
+      "vram_4bit_gb": 4.5,
+      "standout": true
+    },
+    "bangla_ocr_sidecar": {
+      "candidates": [
+        "hasanmdsadadul/PaddleOCR-VL-1.6-Bangla",
+        "nvidia/Nemotron-3.5-Parse"
+      ],
+      "detector": "PaddleOCR_DBNet++",
+      "role": "Auto-crop & Bangla OCR for ~28-30% 1-hop + 2-hop OCR slice (pick 1 winner on CV)",
+      "vram_gb": 2.0,
+      "standout": true
+    },
+    "biology_species_specialist": {
+      "model_id": "imageomics/bioclip-2",
+      "role": "Zero-shot TreeOfLife-200M scoring for 83 Latin binomial/family Qs & 21% flora/fauna slice",
+      "vram_gb": 1.5,
+      "standout": true
+    },
+    "visual_train_knn": {
+      "model_id": "google/siglip2-so400m-patch14-384",
+      "role": "Train-only visual prototype kNN (306 exact option-set overlaps)",
+      "vram_gb": 1.5,
+      "standout": false
+    },
+    "offline_bangla_rag": {
+      "embedder_id": "BAAI/bge-m3",
+      "reranker_id": "BAAI/bge-reranker-v2-m3",
+      "lexical": "RankBM25",
+      "role": "Hybrid offline Bangla Wikipedia + Cultural Glossary RAG for ~12% 2-hop knowledge slice",
+      "vram_gb": 2.4,
+      "standout": false
+    }
+  },
+  "phase2_conditional_addons": {
+    "hard_sample_escalation": {
+      "model_id": "Qwen/Qwen3.6-27B",
+      "role": "T4x2 sharded escalation on top ~15% lowest-confidence cascade samples (Stage 2 / upside)",
+      "vram_4bit_gb": 17.0
+    },
+    "counting_specialist": {
+      "model_id": "nikigoli/CountGDPlusPlus",
+      "translator_id": "ai4bharat/indictrans2-indic-en-1B",
+      "role": "Conditional add-on for 3.6% counting slice if VLM CV is weak"
+    },
+    "face_recognition_specialist": {
+      "model_id": "immich-app/antelopev2",
+      "role": "Conditional offline ArcFace over Wikimedia Commons public figures for 1.6% celeb/politician slice"
+    },
+    "referring_cropper": {
+      "model_id": "IDEA-Research/grounding-dino-base",
+      "role": "Conditional phrase-to-bbox cropper if high-res tiling misses tiny non-text objects"
+    }
+  }
+}

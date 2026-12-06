@@ -1,0 +1,29 @@
+# Competition raw data & large local artifacts (never push)
+data/
+ground truth/
+info/
+onneshon-build-vqa-train-pack/
+sidecar_caches/*.npy
+
+# Logs, debug dumps & duplicate copies
+*.log
+bakeoff_preds/_err_*/
+bakeoff_preds/bioclip2/
+bakeoff_preds/onneshon-*/
+submissions/*/kaggle_zeroshot_bakeoff.py
+
+# Python & OS clutter
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Credentials & secrets (hard guard)
+.env
+.env.*
+kaggle.json
+*.key
+*.pem
